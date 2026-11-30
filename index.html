@@ -858,7 +858,7 @@
       localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(cats));
     }
     function getAllCats() {
-      return [...new Set([...BASE_CATS, ...ALL_CATEGORIES, ...loadCustomCats()])].sort();
+      return [...new Set([...BASE_CATS, ...ALL_CATEGORIES, ...loadCustomCats().map(normalizarCategoria)].filter(Boolean))].sort();
     }
 
     function loadRules() {
@@ -900,8 +900,11 @@
     }
 
     function normalizarCategoria(c) {
-      if (!c) return '';
+      if (c === null || c === undefined || c === '') return '';
       const s = String(c).trim();
+      if (!s) return '';
+      // Descartar valores puramente numéricos (importes corridos de columna en el Sheet)
+      if (/^[+-]?\d+([.,]\d+)?$/.test(s.replace(/[\s$]/g, ''))) return '';
       const u = s.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       
       if (u === 'SIN CATEGORIA' || u === 'SIN CLASIFICAR' || u === '-' || u === 'N/A' || u === 'NONE') return '';
@@ -1096,7 +1099,10 @@
         const json = await resp.json();
         if (!json.ok) throw new Error(json.error || 'Error al conectar');
         
-        DATA = [...(json.cards || []), ...(json.bank || [])].map((d, index) => {
+        const rawCards = (json.cards || []).map(x => ({ ...x, source: x.source || 'tarjeta' }));
+        const rawBank = (json.bank || []).map(x => ({ ...x, source: 'banco' }));
+
+        DATA = [...rawCards, ...rawBank].map((d, index) => {
           const rawPerson = d.persona || 'MARTIN ANDRES';
           const pClean = normalizarPersona(rawPerson);
           const isBank = d.source === 'banco';
@@ -1105,13 +1111,34 @@
           let creditoVal = 0;
 
           if (isBank) {
-            const rawDeb = d.debito !== undefined ? d.debito : (d.DEBITO !== undefined ? d.DEBITO : d.pesos);
-            debitoVal = Math.abs(parseAmt(rawDeb));
-            const rawCred = d.credito !== undefined ? d.credito : (d.CREDITO !== undefined ? d.CREDITO : (Array.isArray(d) ? d[5] : 0));
-            creditoVal = Math.abs(parseAmt(rawCred));
+            const debKey = Object.keys(d).find(k => k && k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes('debito'));
+            const credKey = Object.keys(d).find(k => k && k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes('credito'));
+            const netoKey = Object.keys(d).find(k => k && k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes('neto'));
+            const rawDeb = parseAmt(d.debito) || parseAmt(d.DEBITO) || parseAmt(d['Débito']) || (debKey ? parseAmt(d[debKey]) : 0);
+            const rawCred = parseAmt(d.credito) || parseAmt(d.CREDITO) || parseAmt(d['Crédito']) || (credKey ? parseAmt(d[credKey]) : 0);
+            const rawNeto = parseAmt(d.neto) || parseAmt(d.NETO) || (netoKey ? parseAmt(d[netoKey]) : 0);
+            const rawPesos = parseAmt(d.pesos);
+
+            if (rawDeb !== 0) {
+              debitoVal = Math.abs(rawDeb);
+              // Solo contar crédito si es positivo (si col F es NETO negativo, no es crédito)
+              creditoVal = rawCred > 0 ? rawCred : 0;
+            } else if (rawCred > 0) {
+              creditoVal = rawCred;
+            } else if (rawCred < 0) {
+              debitoVal = Math.abs(rawCred);
+            } else if (rawNeto > 0) {
+              creditoVal = rawNeto;
+            } else if (rawNeto < 0) {
+              debitoVal = Math.abs(rawNeto);
+            } else if (rawPesos > 0) {
+              debitoVal = rawPesos;
+            } else if (rawPesos < 0) {
+              creditoVal = Math.abs(rawPesos);
+            }
           } else {
             creditoVal = Math.abs(parseAmt(d.credito));
-            const p = parseAmt(d.pesos !== undefined ? d.pesos : d.debito);
+            const p = parseAmt(d.pesos) || parseAmt(d.debito);
             if (p < 0) {
               creditoVal = Math.abs(p);
             } else {
@@ -1119,7 +1146,14 @@
             }
           }
 
-          const sheetCat = normalizarCategoria(d.categoria);
+          // Leer categoría desde cualquier variante de encabezado o columna G (índice 6) en cuenta bancaria
+          const catKey = Object.keys(d).find(k => {
+            if (!k) return false;
+            const norm = k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+            return norm === 'categoria' || norm.includes('categ') || norm === 'rubro' || norm === 'g';
+          });
+          const rawCatVal = d.categoria || d.Categoria || d.CATEGORIA || d['Categoría'] || d['CATEGORÍA'] || (catKey ? d[catKey] : '') || (Array.isArray(d) ? d[6] : '');
+          const sheetCat = normalizarCategoria(rawCatVal);
           const ruleCat = normalizarCategoria(applyRules(d));
           // La categoría del Google Sheet manda. Las reglas automáticas actúan solo si el Sheet viene vacío o "Sin categoría".
           const finalCat = sheetCat || ruleCat || 'Sin categoría';
@@ -1143,7 +1177,7 @@
           };
         });
 
-        ALL_CATEGORIES = [...new Set([...(json.cats || []), ...DATA.map(d => normalizarCategoria(d.categoria)).filter(Boolean)])].sort();
+        ALL_CATEGORIES = [...new Set([...(json.cats || []).map(normalizarCategoria), ...DATA.map(d => normalizarCategoria(d.categoria)).filter(Boolean)].filter(Boolean))].sort();
         
         status.textContent = `Conectado · ${DATA.length} filas online`;
         status.className = 'text-emerald-400 font-medium';
@@ -1597,8 +1631,11 @@
           if (d.personaNombre !== selectedPersona) return false;
         }
 
-        if (selectedFlujo === 'egreso' && d.debitoCalculado === 0 && d.usdCalculado === 0 && d.creditoCalculado > 0) return false;
-        if (selectedFlujo === 'ingreso' && d.creditoCalculado === 0) return false;
+        const isIncomeCat = ['Sueldo', 'Ingresos', 'Otros ingresos'].includes(d.categoria);
+        const isEgreso = (d.debitoCalculado > 0 || d.usdCalculado > 0) && !isIncomeCat;
+        const isIngreso = d.creditoCalculado > 0 || isIncomeCat;
+        if (selectedFlujo === 'egreso' && !isEgreso) return false;
+        if (selectedFlujo === 'ingreso' && !isIngreso) return false;
 
         const hasCuota = d.cuota && /\d+\/\d+/.test(d.cuota);
         if (selectedCuotaFilter === 'cuota' && !hasCuota) return false;
@@ -1726,8 +1763,13 @@
         } else if (selectedPersona !== 'total') {
           if (d.personaNombre !== selectedPersona) return false;
         }
+        const isIncomeCat = ['Sueldo', 'Ingresos', 'Otros ingresos'].includes(d.categoria);
+        const isEgreso = (d.debitoCalculado > 0 || d.usdCalculado > 0) && !isIncomeCat;
+        const isIngreso = d.creditoCalculado > 0 || isIncomeCat;
+        if (selectedFlujo === 'egreso' && !isEgreso) return false;
+        if (selectedFlujo === 'ingreso' && !isIngreso) return false;
         if (selectedCard && d.tarjetaClean !== selectedCard) return false;
-        if (selectedCategory && d.categoria !== selectedCategory) return false;
+        if (selectedCategory && normalizarCategoria(d.categoria) !== normalizarCategoria(selectedCategory)) return false;
         if (search && ![d.descripcion,d.categoria,d.personaNombre,d.rawPersona].some(v => String(v||'').toLowerCase().includes(search))) return false;
         return true;
       });
@@ -2530,18 +2572,6 @@
     }
 
         
-    function toggleFiltersCollapse() {
-      filtersCollapsed = !filtersCollapsed;
-      const content = document.getElementById('collapsibleFiltersContent');
-      const icon = document.getElementById('collapseIcon');
-      if (filtersCollapsed) {
-        content.classList.add('hidden');
-        icon.style.transform = 'rotate(180deg)';
-      } else {
-        content.classList.remove('hidden');
-        icon.style.transform = 'rotate(0deg)';
-      }
-    }
     let filtersCollapsed = false;
     function toggleFiltersCollapse() {
       filtersCollapsed = !filtersCollapsed;
