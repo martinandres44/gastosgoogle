@@ -764,6 +764,28 @@
     const RULES_KEY = 'gastos_cat_rules';
     const CUSTOM_CATS_KEY = 'gastos_custom_cats';
     const BUDGETS_KEY = 'gastos_budgets_app';
+    const REINTEGROS_KEY = 'gastos_reintegros_map';
+
+    function loadReintegrosMap() {
+      try { return JSON.parse(localStorage.getItem(REINTEGROS_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveReintegrosMap(map) {
+      localStorage.setItem(REINTEGROS_KEY, JSON.stringify(map));
+    }
+    function getReintegroKey(d) {
+      return `${d.source || 'tarjeta'}_${d.rowId}`;
+    }
+    function parseReintegroFlag(val) {
+      if (val === true || val === 1) return true;
+      const s = String(val || '').trim().toUpperCase();
+      return s === 'SI' || s === 'SÍ' || s === 'TRUE' || s === '1' || s === 'X' || s === 'REINTEGRO';
+    }
+    function getGastoNetoARS(d) {
+      const deb = Math.max(0, Number(d.debitoCalculado || 0));
+      const cred = Math.max(0, Number(d.creditoCalculado || 0));
+      if (d.esReintegro) return deb - cred;
+      return deb;
+    }
 
     const BASE_CATS = [
       "Auto", "Combustible", "Delivery", "Deporte/Club", "Educación", "Electrónica",
@@ -1167,17 +1189,25 @@
           let usdVal = parseAmt(d.usd !== undefined ? d.usd : d.USD);
           const rawMes = d.mes_resumen || d.fecha_resumen || d['fecha resumen'] || d.resumen || d.mes || d.fecha || '';
 
+          const rowIdVal = d.row || (index + 1);
+          const srcVal = d.source || 'tarjeta';
+          const reintMap = loadReintegrosMap();
+          const reintKey = `${srcVal}_${rowIdVal}`;
+          const sheetHasReintField = d.reintegro !== undefined && d.reintegro !== null && String(d.reintegro).trim() !== '';
+          const esReintegroVal = sheetHasReintField ? parseReintegroFlag(d.reintegro) : !!reintMap[reintKey];
+
           return {
             ...d,
             fecha: fmtFechaNativa(d.fecha),
-            rowId: d.row || (index + 1),
-            source: d.source || 'tarjeta',
+            rowId: rowIdVal,
+            source: srcVal,
             rawPersona: rawPerson,
             personaNombre: pClean,
             categoria: finalCat,
             debitoCalculado: debitoVal,
             creditoCalculado: creditoVal,
             usdCalculado: usdVal,
+            esReintegro: esReintegroVal,
             mesFmt: fmtMes(rawMes),
             tarjetaClean: d.tarjeta || (isBank ? 'Cta. Bancaria' : 'Tarjeta')
           };
@@ -1286,8 +1316,8 @@
 
       const spentMap = {};
       filtered.forEach(d => {
-        const p = Math.max(0, Number(d.debitoCalculado || 0));
-        if (p > 0 && d.categoria) {
+        const p = getGastoNetoARS(d);
+        if (p !== 0 && d.categoria) {
           spentMap[d.categoria] = (spentMap[d.categoria] || 0) + p;
         }
       });
@@ -1683,8 +1713,9 @@
         }
 
         const isIncomeCat = ['Sueldo', 'Ingresos', 'Otros ingresos'].includes(d.categoria);
-        const isEgreso = (d.debitoCalculado > 0 || d.usdCalculado > 0) && !isIncomeCat;
-        const isIngreso = d.creditoCalculado > 0 || isIncomeCat;
+        const isReint = !!d.esReintegro;
+        const isEgreso = isReint || ((d.debitoCalculado > 0 || d.usdCalculado > 0) && !isIncomeCat);
+        const isIngreso = !isReint && (d.creditoCalculado > 0 || isIncomeCat);
         if (selectedFlujo === 'egreso' && !isEgreso) return false;
         if (selectedFlujo === 'ingreso' && !isIngreso) return false;
 
@@ -1815,8 +1846,9 @@
           if (d.personaNombre !== selectedPersona) return false;
         }
         const isIncomeCat = ['Sueldo', 'Ingresos', 'Otros ingresos'].includes(d.categoria);
-        const isEgreso = (d.debitoCalculado > 0 || d.usdCalculado > 0) && !isIncomeCat;
-        const isIngreso = d.creditoCalculado > 0 || isIncomeCat;
+        const isReint = !!d.esReintegro;
+        const isEgreso = isReint || ((d.debitoCalculado > 0 || d.usdCalculado > 0) && !isIncomeCat);
+        const isIngreso = !isReint && (d.creditoCalculado > 0 || isIncomeCat);
         if (selectedFlujo === 'egreso' && !isEgreso) return false;
         if (selectedFlujo === 'ingreso' && !isIngreso) return false;
         if (selectedCard && d.tarjetaClean !== selectedCard) return false;
@@ -1827,7 +1859,7 @@
     }
 
     function sumARS(rows) {
-      return rows.reduce((s,d) => s + Math.max(0, Number(d.debitoCalculado||0)), 0);
+      return rows.reduce((s,d) => s + getGastoNetoARS(d), 0);
     }
 
     function getRepresentativeMonth() {
@@ -1885,7 +1917,7 @@
       document.getElementById('summaryInstallments').textContent=fmtP(pending);
 
       const budgets=loadBudgets(); let budgetTotal=0,budgetSpent=0;
-      const catTotals={}; currentRows.forEach(d=>{const v=Math.max(0,Number(d.debitoCalculado||0)); if(v>0)catTotals[d.categoria||'Sin categoría']=(catTotals[d.categoria||'Sin categoría']||0)+v;});
+      const catTotals={}; currentRows.forEach(d=>{const v=getGastoNetoARS(d); if(v!==0)catTotals[d.categoria||'Sin categoría']=(catTotals[d.categoria||'Sin categoría']||0)+v;});
       Object.entries(budgets).forEach(([cat,limit])=>{const lim=Number(limit||0); if(lim>0){budgetTotal+=lim;budgetSpent+=Math.max(0,catTotals[cat]||0);}});
       const pct=budgetTotal?budgetSpent/budgetTotal*100:0;
       document.getElementById('summaryBudgetSpent').textContent=fmtP(budgetSpent);
@@ -1893,7 +1925,7 @@
       const bar=document.getElementById('summaryBudgetBar'); bar.style.width=Math.min(100,pct)+'%'; bar.className=`progress-fill ${pct>=100?'bg-rose-500':pct>=80?'bg-amber-500':'bg-emerald-500'}`;
       document.getElementById('summaryBudgetRemain').textContent=budgetTotal ? (budgetSpent<=budgetTotal?`Quedan ${fmtP(budgetTotal-budgetSpent)} de ${fmtP(budgetTotal)}`:`Exceso de ${fmtP(budgetSpent-budgetTotal)} sobre ${fmtP(budgetTotal)}`) : 'Sin presupuesto configurado';
 
-      const prevCats={}; prevRows.forEach(d=>{const v=Math.max(0,Number(d.debitoCalculado||0)); if(v>0)prevCats[d.categoria||'Sin categoría']=(prevCats[d.categoria||'Sin categoría']||0)+v;});
+      const prevCats={}; prevRows.forEach(d=>{const v=getGastoNetoARS(d); if(v!==0)prevCats[d.categoria||'Sin categoría']=(prevCats[d.categoria||'Sin categoría']||0)+v;});
       const drivers=[...new Set([...Object.keys(catTotals),...Object.keys(prevCats)])].map(cat=>({cat,cur:catTotals[cat]||0,prev:prevCats[cat]||0,diff:(catTotals[cat]||0)-(prevCats[cat]||0)})).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff)).slice(0,5);
       document.getElementById('summaryDrivers').innerHTML=drivers.length?drivers.map(x=>`<div class="insight-row py-3 flex items-center justify-between gap-3"><div><div class="text-sm font-semibold text-slate-200">${x.cat}</div><div class="text-[11px] text-slate-500">${fmtP(x.cur)} vs ${fmtP(x.prev)}</div></div><div class="text-sm font-black ${x.diff>0?'text-rose-300':x.diff<0?'text-emerald-300':'text-slate-400'}">${x.diff>0?'+':''}${fmtP(x.diff)}</div></div>`).join(''):`<div class="py-8 text-center text-sm text-slate-500">Todavía no hay un mes anterior comparable.</div>`;
 
@@ -2078,7 +2110,7 @@
 
       if (activeTrendCategories.length === 0) {
         const dataVals = allMonths.map(m => {
-          return sourceData.filter(d => d.mesFmt === m).reduce((s, d) => s + Math.max(0, Number(d.debitoCalculado || 0)), 0);
+          return sourceData.filter(d => d.mesFmt === m).reduce((s, d) => s + getGastoNetoARS(d), 0);
         });
         datasets = [{
           label: 'Gasto Total Consolidado',
@@ -2094,7 +2126,7 @@
       } else {
         datasets = activeTrendCategories.map((catName, i) => {
           const vals = allMonths.map(m => {
-            return sourceData.filter(d => d.mesFmt === m && d.categoria === catName).reduce((s, d) => s + Math.max(0, Number(d.debitoCalculado || 0)), 0);
+            return sourceData.filter(d => d.mesFmt === m && d.categoria === catName).reduce((s, d) => s + getGastoNetoARS(d), 0);
           });
           return {
             label: catName,
@@ -2146,12 +2178,15 @@
       let totalGastadoCategorias = 0;
 
       filtered.forEach(d => {
-        const p = currFilter === 'usd' ? Math.max(0, Number(d.usdCalculado || 0)) : Math.max(0, Number(d.debitoCalculado || 0));
-        if (p > 0) {
+        const p = currFilter === 'usd' ? Math.max(0, Number(d.usdCalculado || 0)) : getGastoNetoARS(d);
+        if (p !== 0) {
           const c = d.categoria || 'Sin categoría';
           catTotals[c] = (catTotals[c] || 0) + p;
-          totalGastadoCategorias += p;
         }
+      });
+      Object.keys(catTotals).forEach(k => {
+        if (catTotals[k] <= 0) delete catTotals[k];
+        else totalGastadoCategorias += catTotals[k];
       });
 
       const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]).slice(0, 10);
@@ -2302,8 +2337,8 @@
       const memberTotals = { 'Martín': 0, 'Flor': 0, 'Pili': 0, 'Tomy': 0, 'Bauti': 0, 'Anita': 0, 'Mamá': 0 };
 
       filtered.forEach(d => {
-        const p = Math.max(0, Number(d.debitoCalculado || 0));
-        if (p > 0 && memberTotals.hasOwnProperty(d.personaNombre)) {
+        const p = getGastoNetoARS(d);
+        if (p !== 0 && memberTotals.hasOwnProperty(d.personaNombre)) {
           memberTotals[d.personaNombre] += p;
         }
       });
@@ -2379,8 +2414,15 @@
             <td class="py-1.5 px-2 text-[11px] text-right font-bold whitespace-nowrap text-emerald-400">
               ${d.debitoCalculado > 0 ? fmtP(d.debitoCalculado) : ''}
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-right font-semibold whitespace-nowrap text-cyan-300 hidden lg:table-cell">
-              ${d.creditoCalculado > 0 ? fmtP(d.creditoCalculado) : ''}
+            <td class="py-1.5 px-2 text-[11px] text-right font-semibold whitespace-nowrap hidden lg:table-cell">
+              ${d.creditoCalculado > 0 ? `
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  <span class="${d.esReintegro ? 'text-amber-300' : 'text-cyan-300'}">${d.esReintegro ? '-' : ''}${fmtP(d.creditoCalculado)}</span>
+                  <button onclick="toggleReintegro(event, ${index})" class="px-1.5 py-0.5 rounded text-[9px] font-bold border transition ${d.esReintegro ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30' : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-amber-400 hover:text-amber-300'}" title="${d.esReintegro ? 'Marcado como reintegro (netea de su categoría). Click para quitar.' : 'Marcar como reintegro para netear de su categoría'}">
+                    ${d.esReintegro ? '✓ Reint.' : '↩ Reint.'}
+                  </button>
+                </div>
+              ` : ''}
             </td>
             <td class="py-1.5 px-2 text-[11px] text-right font-bold whitespace-nowrap text-cyan-400">
               ${d.usdCalculado !== 0 ? fmtUSD(d.usdCalculado) : ''}
@@ -2504,6 +2546,33 @@
         }
       }
       editingRowRef = null;
+    }
+
+    async function toggleReintegro(e, filteredIndex) {
+      if (e) e.stopPropagation();
+      const filtered = getFilteredData();
+      const target = filtered[filteredIndex];
+      if (!target) return;
+
+      const newVal = !target.esReintegro;
+      target.esReintegro = newVal;
+
+      const map = loadReintegrosMap();
+      const key = getReintegroKey(target);
+      if (newVal) map[key] = true;
+      else delete map[key];
+      saveReintegrosMap(map);
+
+      updateDashboard();
+
+      try {
+        await fetch(`${API_URL}?action=updateReintegro&row=${target.rowId}&sheet=${target.source}&reintegro=${newVal ? 'SI' : ''}`);
+        const status = document.getElementById('sheetStatus');
+        status.textContent = newVal ? `✓ Marcado como reintegro (${target.categoria})` : `✓ Quitada marca de reintegro`;
+        setTimeout(() => { status.textContent = `Conectado · ${DATA.length} filas`; }, 2500);
+      } catch (err) {
+        console.warn("Error al persistir reintegro en remoto:", err);
+      }
     }
 
     document.addEventListener('click', () => {
