@@ -812,10 +812,13 @@
     function getReintegroKey(d) {
       return `${d.source || 'tarjeta'}_${d.rowId}`;
     }
-    function parseReintegroFlag(val) {
-      if (val === true || val === 1) return true;
+    function parseReintegroState(val) {
+      if (val === true || val === 1) return 'SI';
+      if (val === false || val === 0) return 'NO';
       const s = String(val || '').trim().toUpperCase();
-      return s === 'SI' || s === 'SÍ' || s === 'TRUE' || s === '1' || s === 'X' || s === 'REINTEGRO';
+      if (s === 'SI' || s === 'SÍ' || s === 'TRUE' || s === '1' || s === 'X' || s === 'REINTEGRO') return 'SI';
+      if (s === 'NO' || s === 'FALSE' || s === '0') return 'NO';
+      return '';
     }
     const INCOME_CATS = ['Sueldo', 'Ingresos', 'Otros ingresos'];
 
@@ -824,7 +827,8 @@
     }
 
     function isAutoReintegro(d) {
-      if (d.esReintegro) return true;
+      if (d.reintegroState === 'NO') return false;
+      if (d.reintegroState === 'SI' || d.esReintegro) return true;
       const cred = Math.max(0, Number(d.creditoCalculado || 0));
       const usd = Number(d.usdCalculado || 0);
       const cat = String(d.categoria || '').trim();
@@ -835,13 +839,13 @@
     function getGastoNetoARS(d) {
       const deb = Math.max(0, Number(d.debitoCalculado || 0));
       const cred = Math.max(0, Number(d.creditoCalculado || 0));
-      if (isCategoriaIngreso(d.categoria) && !d.esReintegro) return 0;
+      if (isCategoriaIngreso(d.categoria) && d.reintegroState !== 'SI') return 0;
       if (isAutoReintegro(d)) return deb - cred;
       return deb;
     }
 
     function getGastoNetoUSD(d) {
-      if (isCategoriaIngreso(d.categoria) && !d.esReintegro) return 0;
+      if (isCategoriaIngreso(d.categoria) && d.reintegroState !== 'SI') return 0;
       const usd = Number(d.usdCalculado || 0);
       if (isAutoReintegro(d)) return usd;
       return Math.max(0, usd);
@@ -1256,8 +1260,9 @@
           const srcVal = d.source || 'tarjeta';
           const reintMap = loadReintegrosMap();
           const reintKey = `${srcVal}_${rowIdVal}`;
-          const sheetHasReintField = d.reintegro !== undefined && d.reintegro !== null && String(d.reintegro).trim() !== '';
-          const esReintegroVal = sheetHasReintField ? parseReintegroFlag(d.reintegro) : !!reintMap[reintKey];
+          const sheetReintState = parseReintegroState(d.reintegro);
+          const localReintState = reintMap.hasOwnProperty(reintKey) ? parseReintegroState(reintMap[reintKey]) : '';
+          const reintegroStateVal = sheetReintState || localReintState;
 
           return {
             ...d,
@@ -1270,7 +1275,8 @@
             debitoCalculado: debitoVal,
             creditoCalculado: creditoVal,
             usdCalculado: usdVal,
-            esReintegro: esReintegroVal,
+            reintegroState: reintegroStateVal,
+            esReintegro: reintegroStateVal === 'SI',
             mesFmt: fmtMes(rawMes),
             tarjetaClean: d.tarjeta || (isBank ? 'Cta. Bancaria' : 'Tarjeta')
           };
@@ -2871,21 +2877,24 @@
       const target = filtered[filteredIndex];
       if (!target) return;
 
-      const newVal = !target.esReintegro;
-      target.esReintegro = newVal;
+      const currentlyNetting = isAutoReintegro(target);
+      const nextState = currentlyNetting ? 'NO' : 'SI';
+      target.reintegroState = nextState;
+      target.esReintegro = (nextState === 'SI');
 
       const map = loadReintegrosMap();
       const key = getReintegroKey(target);
-      if (newVal) map[key] = true;
-      else delete map[key];
+      map[key] = nextState;
       saveReintegrosMap(map);
 
       updateDashboard();
 
       try {
-        await fetch(`${API_URL}?action=updateReintegro&row=${target.rowId}&sheet=${target.source}&reintegro=${newVal ? 'SI' : ''}`);
+        await fetch(`${API_URL}?action=updateReintegro&row=${target.rowId}&sheet=${target.source}&reintegro=${nextState}`);
         const status = document.getElementById('sheetStatus');
-        status.textContent = newVal ? `✓ Marcado como reintegro (${target.categoria})` : `✓ Quitada marca de reintegro`;
+        status.textContent = nextState === 'SI'
+          ? `✓ Marcado para netear (${target.categoria})`
+          : `✓ Quitada marca de neteo (queda como ingreso)`;
         setTimeout(() => { status.textContent = `Conectado · ${DATA.length} filas`; }, 2500);
       } catch (err) {
         console.warn("Error al persistir reintegro en remoto:", err);
