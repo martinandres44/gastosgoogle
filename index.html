@@ -346,17 +346,17 @@
         <div class="bg-slate-800 border border-amber-500/30 rounded-2xl p-4 shadow-sm">
           <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Compromiso Futuro Total (ARS)</p>
           <p class="text-2xl font-black text-amber-400 mt-1" id="kpiCuotasTotal">$0</p>
-          <p class="text-[11px] text-slate-400 mt-1">Núcleo familiar (excluyendo Anita)</p>
+          <p class="text-[11px] text-slate-400 mt-1" id="kpiCuotasTotalSub">Cuotas pendientes a partir del próximo mes</p>
         </div>
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 shadow-sm">
-          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Próximo Vencimiento (Sep-26)</p>
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider" id="kpiCuotasNextTitle">Próximo Vencimiento</p>
           <p class="text-2xl font-black text-slate-100 mt-1" id="kpiCuotasNext">$0</p>
-          <p class="text-[11px] text-emerald-400 mt-1">Cuotas facturadas en Septiembre</p>
+          <p class="text-[11px] text-emerald-400 mt-1" id="kpiCuotasNextSub">Cuotas proyectadas del próximo resumen</p>
         </div>
         <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 shadow-sm">
           <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Planes de Cuotas Activos</p>
           <p class="text-2xl font-black text-cyan-400 mt-1" id="kpiCuotasActiveCount">0</p>
-          <p class="text-[11px] text-slate-400 mt-1">Compras financiadas en curso</p>
+          <p class="text-[11px] text-slate-400 mt-1">Compras con cuotas pendientes</p>
         </div>
       </div>
 
@@ -367,22 +367,15 @@
             <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
               <i class="fa-solid fa-calendar-check text-amber-400"></i> Cronograma de Cuotas a Vencer por Tarjeta
             </h2>
-            <p class="text-xs text-slate-400">Proyección informada en los resúmenes bancarios oficiales</p>
+            <p class="text-xs text-slate-400" id="cuotasCronoSub">Proyección dinámica calculada según las cuotas vigentes del mes seleccionado</p>
           </div>
         </div>
 
         <div class="overflow-x-auto rounded-xl border border-slate-700">
           <table class="min-w-full divide-y divide-slate-700 text-left text-xs" id="tableCuotasFuturas">
-            <thead class="bg-slate-900/80 text-slate-400 font-semibold uppercase tracking-wider">
+            <thead class="bg-slate-900/80 text-slate-400 font-semibold uppercase tracking-wider" id="theadCuotasFuturas">
               <tr>
                 <th class="py-2 px-2 text-[11px]">Tarjeta</th>
-                <th class="py-2 px-2 text-[11px] text-right">Sep-26</th>
-                <th class="py-2 px-2 text-[11px] text-right">Oct-26</th>
-                <th class="py-2 px-2 text-[11px] text-right">Nov-26</th>
-                <th class="py-2 px-2 text-[11px] text-right">Dic-26</th>
-                <th class="py-2 px-2 text-[11px] text-right">Ene-27</th>
-                <th class="py-2 px-2 text-[11px] text-right">Feb-27</th>
-                <th class="py-2 px-2 text-[11px] text-right">Mar-27+</th>
                 <th class="py-2 px-2 text-[11px] text-right text-amber-400">Total Tarjeta</th>
               </tr>
             </thead>
@@ -534,23 +527,66 @@
         </div>
       </div>
 
-      <!-- 2. Sección Categorías (Cajitas con Total del Mes y Comparativa Mes Pasado / MoM) -->
+      <!-- 2. Sección Categorías (Tabla clara con Cantidad, Mes Anterior y Variación en $ y %) -->
       <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 space-y-4 shadow-sm">
-        <div class="flex justify-between items-center border-b border-slate-700/60 pb-3">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-700/60 pb-3">
           <div>
             <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
-              <i class="fa-solid fa-tags text-emerald-400"></i> Categorías — Totales y Comparativa Mes Pasado (MoM)
+              <i class="fa-solid fa-table-list text-emerald-400"></i> Gastos por Categoría — Comparativa Mes Anterior (MoM)
             </h2>
-            <p class="text-xs text-slate-400">Gasto actual del período vs. mes anterior</p>
+            <p class="text-xs text-slate-400" id="catTableMoMSub">Gasto actual, cantidad de transacciones y variación vs. mes anterior</p>
           </div>
+          <span class="text-[11px] text-slate-400 font-mono">Click en una categoría para ver sus movimientos</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="categoryTotalsCardsGrid">
-          <!-- Dinámico -->
+        <div class="overflow-x-auto rounded-xl border border-slate-700">
+          <table class="min-w-full divide-y divide-slate-700 text-left text-xs">
+            <thead class="bg-slate-900/80 text-slate-400 font-semibold uppercase tracking-wider">
+              <tr>
+                <th class="py-2.5 px-3 text-[11px]">Categoría</th>
+                <th class="py-2.5 px-3 text-[11px] text-right">Total</th>
+                <th class="py-2.5 px-3 text-[11px] text-center">Cantidad</th>
+                <th class="py-2.5 px-3 text-[11px] text-right hidden sm:table-cell">% Total</th>
+                <th class="py-2.5 px-3 text-[11px] text-right">Mes Anterior</th>
+                <th class="py-2.5 px-3 text-[11px] text-right">Variación ($)</th>
+                <th class="py-2.5 px-3 text-[11px] text-right">Variación (%)</th>
+              </tr>
+            </thead>
+            <tbody id="categoryMoMTableBody" class="divide-y divide-slate-700/60 bg-slate-800/50">
+              <!-- Dinámico -->
+            </tbody>
+          </table>
         </div>
       </div>
 
-      <!-- 3. Consumo por Persona -->
+      <!-- 3. Gastos por Día de la Semana y por Bloques del Mes (1-5, 6-10, etc.) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-week text-violet-400"></i> Gastos por Día de la Semana
+            </h2>
+            <span class="text-[11px] text-slate-400 font-mono" id="chartCurrencyTagDow">ARS</span>
+          </div>
+          <div class="h-64 flex items-center justify-center relative">
+            <canvas id="weekdayChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+              <i class="fa-solid fa-calendar-day text-cyan-400"></i> Gastos por Día del Mes (Bloques)
+            </h2>
+            <span class="text-[11px] text-slate-400 font-mono">1-5 · 6-10 · 11-15 · 16-20 · 21-25 · 26-31</span>
+          </div>
+          <div class="h-64 flex items-center justify-center relative">
+            <canvas id="monthBlockChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Consumo por Persona -->
       <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-sm">
         <h2 class="text-sm font-semibold text-slate-300 mb-4 flex items-center gap-2">
           <i class="fa-solid fa-users text-cyan-400"></i> <span id="chartTitleMember">Consumos por Persona (ARS)</span>
@@ -560,19 +596,20 @@
         </div>
       </div>
 
-      <!-- 4. Gráfico de Tendencia Histórica (Al Final) -->
+      <!-- 5. Gráfico de Tendencia Histórica (Al Final) -->
       <div class="bg-slate-800 border border-slate-700 rounded-2xl p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-700/60 pb-3">
           <div>
             <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
               <i class="fa-solid fa-chart-line text-emerald-400"></i> <span id="chartTitleTrend">Tendencia de Gastos en el Tiempo (ARS)</span>
             </h2>
-            <p class="text-xs text-slate-400">Evolución mensual histórica filtrable por categoría</p>
+            <p class="text-xs text-slate-400">Evolución mensual histórica del total y por categoría</p>
           </div>
           
-          <div class="flex items-center gap-2">
+          <div class="flex items-center flex-wrap gap-2">
+            <button onclick="toggleTrendTotal()" id="btnTrendTotal" class="text-[11px] font-bold bg-emerald-500 text-slate-950 border border-emerald-400 px-2.5 py-1 rounded-lg transition">✓ Ver Total</button>
             <button onclick="toggleAllTrendCats(true)" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg transition">Todas Top 5</button>
-            <button onclick="toggleAllTrendCats(false)" class="text-[11px] font-semibold text-slate-400 hover:text-slate-200 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg transition">Limpiar</button>
+            <button onclick="toggleAllTrendCats(false)" class="text-[11px] font-semibold text-slate-400 hover:text-slate-200 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg transition">Solo Total</button>
           </div>
         </div>
 
@@ -780,11 +817,34 @@
       const s = String(val || '').trim().toUpperCase();
       return s === 'SI' || s === 'SÍ' || s === 'TRUE' || s === '1' || s === 'X' || s === 'REINTEGRO';
     }
+    const INCOME_CATS = ['Sueldo', 'Ingresos', 'Otros ingresos'];
+
+    function isCategoriaIngreso(cat) {
+      return INCOME_CATS.includes(cat);
+    }
+
+    function isAutoReintegro(d) {
+      if (d.esReintegro) return true;
+      const cred = Math.max(0, Number(d.creditoCalculado || 0));
+      const usd = Number(d.usdCalculado || 0);
+      const cat = String(d.categoria || '').trim();
+      const isExpenseCat = cat !== '' && cat !== 'Sin categoría' && !isCategoriaIngreso(cat);
+      return (cred > 0 || usd < 0) && isExpenseCat;
+    }
+
     function getGastoNetoARS(d) {
       const deb = Math.max(0, Number(d.debitoCalculado || 0));
       const cred = Math.max(0, Number(d.creditoCalculado || 0));
-      if (d.esReintegro) return deb - cred;
+      if (isCategoriaIngreso(d.categoria) && !d.esReintegro) return 0;
+      if (isAutoReintegro(d)) return deb - cred;
       return deb;
+    }
+
+    function getGastoNetoUSD(d) {
+      if (isCategoriaIngreso(d.categoria) && !d.esReintegro) return 0;
+      const usd = Number(d.usdCalculado || 0);
+      if (isAutoReintegro(d)) return usd;
+      return Math.max(0, usd);
     }
 
     const BASE_CATS = [
@@ -1080,10 +1140,13 @@
 
         let activeTrendCategories = [];
 
+    let showTrendTotal = true;
     let catChartInstance = null;
     let catBarChartInstance = null;
     let memberChartInstance = null;
     let trendChartInstance = null;
+    let weekdayChartInstance = null;
+    let monthBlockChartInstance = null;
 
     function switchMainTab(tab) {
       currentMainTab = tab;
@@ -1433,16 +1496,36 @@
       renderTrendChart();
     }
 
+    function toggleTrendTotal() {
+      showTrendTotal = !showTrendTotal;
+      updateTrendTotalBtn();
+      renderTrendChart();
+    }
+
+    function updateTrendTotalBtn() {
+      const btn = document.getElementById('btnTrendTotal');
+      if (!btn) return;
+      if (showTrendTotal) {
+        btn.className = 'text-[11px] font-bold bg-emerald-500 text-slate-950 border border-emerald-400 px-2.5 py-1 rounded-lg transition';
+        btn.textContent = '✓ Ver Total';
+      } else {
+        btn.className = 'text-[11px] font-semibold text-slate-400 hover:text-slate-200 bg-slate-900 border border-slate-700 px-2.5 py-1 rounded-lg transition';
+        btn.textContent = '+ Ver Total';
+      }
+    }
+
     function toggleAllTrendCats(enableTop) {
       if (enableTop) {
         const catTotals = {};
         DATA.forEach(d => {
-          const p = Math.max(0, Number(d.debitoCalculado || 0));
+          const p = getGastoNetoARS(d);
           if (p > 0 && d.categoria) catTotals[d.categoria] = (catTotals[d.categoria] || 0) + p;
         });
         activeTrendCategories = Object.entries(catTotals).sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0]);
       } else {
         activeTrendCategories = [];
+        showTrendTotal = true;
+        updateTrendTotalBtn();
       }
       initTrendPills();
       renderTrendChart();
@@ -1712,8 +1795,8 @@
           if (d.personaNombre !== selectedPersona) return false;
         }
 
-        const isIncomeCat = ['Sueldo', 'Ingresos', 'Otros ingresos'].includes(d.categoria);
-        const isReint = !!d.esReintegro;
+        const isIncomeCat = isCategoriaIngreso(d.categoria);
+        const isReint = isAutoReintegro(d);
         const isEgreso = isReint || ((d.debitoCalculado > 0 || d.usdCalculado > 0) && !isIncomeCat);
         const isIngreso = !isReint && (d.creditoCalculado > 0 || isIncomeCat);
         if (selectedFlujo === 'egreso' && !isEgreso) return false;
@@ -1845,8 +1928,8 @@
         } else if (selectedPersona !== 'total') {
           if (d.personaNombre !== selectedPersona) return false;
         }
-        const isIncomeCat = ['Sueldo', 'Ingresos', 'Otros ingresos'].includes(d.categoria);
-        const isReint = !!d.esReintegro;
+        const isIncomeCat = isCategoriaIngreso(d.categoria);
+        const isReint = isAutoReintegro(d);
         const isEgreso = isReint || ((d.debitoCalculado > 0 || d.usdCalculado > 0) && !isIncomeCat);
         const isIngreso = !isReint && (d.creditoCalculado > 0 || isIncomeCat);
         if (selectedFlujo === 'egreso' && !isEgreso) return false;
@@ -1985,86 +2068,149 @@
     }
 
     function renderCuotasTab() {
+      const theadCuotas = document.getElementById('theadCuotasFuturas');
       const tbodyCuotas = document.getElementById('tbodyCuotasFuturas');
       const tbodyPlanes = document.getElementById('tbodyPlanesActivos');
       if (!tbodyCuotas || !tbodyPlanes) return;
 
-      const futureMonths = ['Sep-26', 'Oct-26', 'Nov-26', 'Dic-26', 'Ene-27', 'Feb-27', 'Mar-27+'];
-      let grandTotalFuturo = 0;
-      let nextMonthTotal = 0;
+      const refMonth = getRepresentativeMonth();
+      const refIdx = monthKeyToIndex(refMonth);
 
-      let rowsHtml = '';
-      const totalsByMonth = { 'Sep-26': 0, 'Oct-26': 0, 'Nov-26': 0, 'Dic-26': 0, 'Ene-27': 0, 'Feb-27': 0, 'Mar-27+': 0 };
+      // Construir dinámicamente los próximos 6 meses vigentes + bucket "7+" a partir del mes seleccionado
+      const futureMonths = [];
+      if (refIdx != null) {
+        for (let k = 1; k <= 6; k++) {
+          futureMonths.push(indexToMonthKey(refIdx + k));
+        }
+        futureMonths.push(indexToMonthKey(refIdx + 7) + '+');
+      } else {
+        futureMonths.push('Mes +1', 'Mes +2', 'Mes +3', 'Mes +4', 'Mes +5', 'Mes +6', 'Mes +7+');
+      }
 
-      Object.entries(CUOTAS_FUTURAS_RESUMENES).forEach(([cardName, monthlyData]) => {
-        let cardTotal = 0;
-        futureMonths.forEach(m => {
-          const v = monthlyData[m] || 0;
-          cardTotal += v;
-          totalsByMonth[m] += v;
-        });
+      const nextMonthLabel = futureMonths[0];
+      const overflowLabel = futureMonths[6];
 
-        grandTotalFuturo += cardTotal;
+      // Actualizar títulos dinámicos
+      const nextTitleEl = document.getElementById('kpiCuotasNextTitle');
+      const nextSubEl = document.getElementById('kpiCuotasNextSub');
+      const cronoSubEl = document.getElementById('cuotasCronoSub');
+      if (nextTitleEl) nextTitleEl.textContent = `Próximo Vencimiento (${nextMonthLabel})`;
+      if (nextSubEl) nextSubEl.textContent = `Cuotas proyectadas para ${nextMonthLabel}`;
+      if (cronoSubEl) cronoSubEl.textContent = refMonth
+        ? `Proyección dinámica desde ${refMonth} (solo cuotas futuras pendientes)`
+        : 'Proyección dinámica calculada según las cuotas vigentes';
 
-        rowsHtml += `
-          <tr class="hover:bg-slate-700/40 transition font-mono">
-            <td class="py-1.5 px-2 text-[11px] font-sans font-semibold text-slate-200">${cardName}</td>
-            <td class="py-1.5 px-2 text-[11px] text-right">${monthlyData['Sep-26'] ? fmtP(monthlyData['Sep-26']) : '<span class="text-slate-600">—</span>'}</td>
-            <td class="py-1.5 px-2 text-[11px] text-right">${monthlyData['Oct-26'] ? fmtP(monthlyData['Oct-26']) : '<span class="text-slate-600">—</span>'}</td>
-            <td class="py-1.5 px-2 text-[11px] text-right">${monthlyData['Nov-26'] ? fmtP(monthlyData['Nov-26']) : '<span class="text-slate-600">—</span>'}</td>
-            <td class="py-1.5 px-2 text-[11px] text-right">${monthlyData['Dic-26'] ? fmtP(monthlyData['Dic-26']) : '<span class="text-slate-600">—</span>'}</td>
-            <td class="py-1.5 px-2 text-[11px] text-right">${monthlyData['Ene-27'] ? fmtP(monthlyData['Ene-27']) : '<span class="text-slate-600">—</span>'}</td>
-            <td class="py-1.5 px-2 text-[11px] text-right">${monthlyData['Feb-27'] ? fmtP(monthlyData['Feb-27']) : '<span class="text-slate-600">—</span>'}</td>
-            <td class="py-1.5 px-2 text-[11px] text-right">${monthlyData['Mar-27+'] ? fmtP(monthlyData['Mar-27+']) : '<span class="text-slate-600">—</span>'}</td>
-            <td class="py-1.5 px-2 text-[11px] text-right font-bold text-amber-400">${fmtP(cardTotal)}</td>
+      // Renderizar encabezados dinámicos de meses
+      if (theadCuotas) {
+        theadCuotas.innerHTML = `
+          <tr>
+            <th class="py-2 px-2 text-[11px]">Tarjeta</th>
+            ${futureMonths.map(m => `<th class="py-2 px-2 text-[11px] text-right">${m}</th>`).join('')}
+            <th class="py-2 px-2 text-[11px] text-right text-amber-400">Total Tarjeta</th>
           </tr>
         `;
+      }
+
+      // Filtrar compras en cuotas del mes de referencia que todavía tengan cuotas restantes (> 0)
+      const activePlans = [];
+      DATA.forEach(d => {
+        if (refMonth && d.mesFmt !== refMonth) return;
+        if (!d.cuota) return;
+        const m = String(d.cuota).match(/(\d+)\s*\/\s*(\d+)/);
+        if (!m) return;
+
+        const currentNum = parseInt(m[1], 10) || 1;
+        const totalNum = parseInt(m[2], 10) || 1;
+        const remaining = totalNum - currentNum;
+        if (remaining <= 0) return; // Ya terminó de pagarse (ej: 06/06, 03/03)
+
+        // Respetar filtros activos de persona y tarjeta
+        if (!selectedPersona || selectedPersona === 'nucleo') {
+          if (d.personaNombre === 'Anita' || d.personaNombre === 'Mamá') return;
+        } else if (selectedPersona !== 'total') {
+          if (d.personaNombre !== selectedPersona) return;
+        }
+        if (selectedCard && d.tarjetaClean !== selectedCard) return;
+
+        const amount = Math.max(0, Number(d.debitoCalculado || d.pesos || 0));
+        if (amount <= 0) return;
+
+        activePlans.push({
+          ...d,
+          currentNum,
+          totalNum,
+          remaining,
+          amount,
+          pendingAmount: amount * remaining
+        });
       });
 
-      nextMonthTotal = totalsByMonth['Sep-26'];
+      // Ordenar planes activos por saldo pendiente descendente
+      activePlans.sort((a, b) => b.pendingAmount - a.pendingAmount);
 
-      rowsHtml += `
-        <tr class="bg-slate-900/90 font-mono font-bold text-slate-100 border-t-2 border-slate-700">
-          <td class="py-2 px-2 text-[11px] font-sans uppercase tracking-wider text-emerald-400">Total a Pagar</td>
-          <td class="py-2 px-2 text-[11px] text-right text-emerald-400">${fmtP(totalsByMonth['Sep-26'])}</td>
-          <td class="py-2 px-2 text-[11px] text-right">${fmtP(totalsByMonth['Oct-26'])}</td>
-          <td class="py-2 px-2 text-[11px] text-right">${fmtP(totalsByMonth['Nov-26'])}</td>
-          <td class="py-2 px-2 text-[11px] text-right">${fmtP(totalsByMonth['Dic-26'])}</td>
-          <td class="py-2 px-2 text-[11px] text-right">${fmtP(totalsByMonth['Ene-27'])}</td>
-          <td class="py-2 px-2 text-[11px] text-right">${fmtP(totalsByMonth['Feb-27'])}</td>
-          <td class="py-2 px-2 text-[11px] text-right">${fmtP(totalsByMonth['Mar-27+'])}</td>
-          <td class="py-2 px-2 text-[11px] text-right text-amber-400 text-sm font-black">${fmtP(grandTotalFuturo)}</td>
-        </tr>
-      `;
+      // Armar matriz dinámica por tarjeta y mes futuro
+      const cardSchedule = {};
+      const totalsByMonth = {};
+      futureMonths.forEach(m => { totalsByMonth[m] = 0; });
+
+      activePlans.forEach(p => {
+        const cardName = p.tarjetaClean || 'Tarjeta';
+        if (!cardSchedule[cardName]) {
+          cardSchedule[cardName] = {};
+          futureMonths.forEach(m => { cardSchedule[cardName][m] = 0; });
+        }
+        for (let k = 1; k <= p.remaining; k++) {
+          const bucket = k <= 6 ? futureMonths[k - 1] : overflowLabel;
+          cardSchedule[cardName][bucket] += p.amount;
+          totalsByMonth[bucket] += p.amount;
+        }
+      });
+
+      let grandTotalFuturo = 0;
+      let rowsHtml = '';
+
+      const cardNamesSorted = Object.keys(cardSchedule).sort((a, b) => {
+        const totA = futureMonths.reduce((s, m) => s + (cardSchedule[a][m] || 0), 0);
+        const totB = futureMonths.reduce((s, m) => s + (cardSchedule[b][m] || 0), 0);
+        return totB - totA;
+      });
+
+      if (cardNamesSorted.length === 0) {
+        rowsHtml = `<tr><td colspan="9" class="py-8 text-center text-slate-400">No hay cuotas futuras pendientes a partir de ${refMonth || 'este período'}.</td></tr>`;
+      } else {
+        cardNamesSorted.forEach(cardName => {
+          const monthlyData = cardSchedule[cardName];
+          const cardTotal = futureMonths.reduce((s, m) => s + (monthlyData[m] || 0), 0);
+          grandTotalFuturo += cardTotal;
+
+          rowsHtml += `
+            <tr class="hover:bg-slate-700/40 transition font-mono">
+              <td class="py-1.5 px-2 text-[11px] font-sans font-semibold text-slate-200">${cardName}</td>
+              ${futureMonths.map(m => `<td class="py-1.5 px-2 text-[11px] text-right">${monthlyData[m] ? fmtP(monthlyData[m]) : '<span class="text-slate-600">—</span>'}</td>`).join('')}
+              <td class="py-1.5 px-2 text-[11px] text-right font-bold text-amber-400">${fmtP(cardTotal)}</td>
+            </tr>
+          `;
+        });
+
+        rowsHtml += `
+          <tr class="bg-slate-900/90 font-mono font-bold text-slate-100 border-t-2 border-slate-700">
+            <td class="py-2 px-2 text-[11px] font-sans uppercase tracking-wider text-emerald-400">Total a Pagar</td>
+            ${futureMonths.map((m, idx) => `<td class="py-2 px-2 text-[11px] text-right ${idx === 0 ? 'text-emerald-400' : ''}">${totalsByMonth[m] ? fmtP(totalsByMonth[m]) : '—'}</td>`).join('')}
+            <td class="py-2 px-2 text-[11px] text-right text-amber-400 text-sm font-black">${fmtP(grandTotalFuturo)}</td>
+          </tr>
+        `;
+      }
 
       tbodyCuotas.innerHTML = rowsHtml;
 
       document.getElementById('kpiCuotasTotal').textContent = fmtP(grandTotalFuturo);
-      document.getElementById('kpiCuotasNext').textContent = fmtP(nextMonthTotal);
+      document.getElementById('kpiCuotasNext').textContent = fmtP(totalsByMonth[nextMonthLabel] || 0);
+      document.getElementById('kpiCuotasActiveCount').textContent = `${activePlans.length} planes`;
 
-      const cuotaTransactions = DATA.filter(d => {
-        if (!d.cuota || !/\d+\/\d+/.test(d.cuota)) return false;
-        if (!selectedMonths.length || selectedMonths.includes(d.mesFmt) || d.mesFmt === 'Ago-26') {
-          if (!selectedPersona || selectedPersona === 'nucleo') {
-            if (d.personaNombre === 'Anita' || d.personaNombre === 'Mamá') return false;
-          } else if (selectedPersona !== 'total') {
-            if (d.personaNombre !== selectedPersona) return false;
-          }
-          return true;
-        }
-        return false;
-      });
-      document.getElementById('kpiCuotasActiveCount').textContent = `${cuotaTransactions.length} planes`;
-
-      tbodyPlanes.innerHTML = cuotaTransactions.map(d => {
-        const parts = d.cuota.split('/');
-        const currentNum = parseInt(parts[0]) || 1;
-        const totalNum = parseInt(parts[1]) || 1;
-        const remaining = Math.max(0, totalNum - currentNum);
-        const amount = d.debitoCalculado || d.pesos || 0;
-        const pendingAmount = amount * remaining;
-
-        return `
+      if (activePlans.length === 0) {
+        tbodyPlanes.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No hay planes de cuotas con saldo pendiente en ${refMonth || 'este período'}.</td></tr>`;
+      } else {
+        tbodyPlanes.innerHTML = activePlans.map(d => `
           <tr class="hover:bg-slate-700/40 transition">
             <td class="py-1.5 px-2 text-[11px] font-medium text-slate-100 max-w-[180px] sm:max-w-[240px] truncate" title="${d.descripcion}">${d.descripcion}</td>
             <td class="py-1.5 px-2 text-[11px] font-semibold text-slate-300">${d.personaNombre}</td>
@@ -2072,12 +2218,12 @@
             <td class="py-1.5 px-2 text-[11px] text-center">
               <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 font-mono text-[11px] font-bold">${d.cuota}</span>
             </td>
-            <td class="py-1.5 px-2 text-[11px] text-center font-mono text-slate-300">${remaining} cuota${remaining !== 1 ? 's' : ''}</td>
-            <td class="py-1.5 px-2 text-[11px] text-right font-mono font-bold text-slate-200">${fmtP(amount)}</td>
-            <td class="py-1.5 px-2 text-[11px] text-right font-mono font-black text-amber-400">${fmtP(pendingAmount)}</td>
+            <td class="py-1.5 px-2 text-[11px] text-center font-mono text-slate-300">${d.remaining} cuota${d.remaining !== 1 ? 's' : ''}</td>
+            <td class="py-1.5 px-2 text-[11px] text-right font-mono font-bold text-slate-200">${fmtP(d.amount)}</td>
+            <td class="py-1.5 px-2 text-[11px] text-right font-mono font-black text-amber-400">${fmtP(d.pendingAmount)}</td>
           </tr>
-        `;
-      }).join('');
+        `).join('');
+      }
     }
 
     function renderTrendChart() {
@@ -2105,41 +2251,44 @@
         return true;
       });
 
-      const PALETTE = ['#10b981', '#38bdf8', '#f59e0b', '#ec4899', '#8b5cf6', '#f43f5e', '#06b6d4', '#84cc16', '#a855f7', '#64748b'];
+      updateTrendTotalBtn();
+      const PALETTE = ['#38bdf8', '#f59e0b', '#ec4899', '#8b5cf6', '#f43f5e', '#06b6d4', '#84cc16', '#a855f7', '#64748b', '#14b8a6'];
       let datasets = [];
 
-      if (activeTrendCategories.length === 0) {
-        const dataVals = allMonths.map(m => {
-          return sourceData.filter(d => d.mesFmt === m).reduce((s, d) => s + getGastoNetoARS(d), 0);
-        });
-        datasets = [{
+      const totalVals = allMonths.map(m => {
+        return sourceData.filter(d => d.mesFmt === m).reduce((s, d) => s + (isUSD ? getGastoNetoUSD(d) : getGastoNetoARS(d)), 0);
+      });
+
+      if (showTrendTotal || activeTrendCategories.length === 0) {
+        datasets.push({
           label: 'Gasto Total Consolidado',
-          data: dataVals,
+          data: totalVals,
           borderColor: '#10b981',
-          backgroundColor: 'rgba(16, 185, 129, 0.1)',
-          fill: true,
+          backgroundColor: 'rgba(16, 185, 129, 0.12)',
+          fill: activeTrendCategories.length === 0,
           tension: 0.35,
-          borderWidth: 3,
+          borderWidth: 3.5,
+          borderDash: activeTrendCategories.length > 0 ? [6, 4] : [],
           pointRadius: 4,
           pointHoverRadius: 6
-        }];
-      } else {
-        datasets = activeTrendCategories.map((catName, i) => {
-          const vals = allMonths.map(m => {
-            return sourceData.filter(d => d.mesFmt === m && d.categoria === catName).reduce((s, d) => s + getGastoNetoARS(d), 0);
-          });
-          return {
-            label: catName,
-            data: vals,
-            borderColor: PALETTE[i % PALETTE.length],
-            backgroundColor: 'transparent',
-            tension: 0.35,
-            borderWidth: 2.5,
-            pointRadius: 3.5,
-            pointHoverRadius: 5.5
-          };
         });
       }
+
+      activeTrendCategories.forEach((catName, i) => {
+        const vals = allMonths.map(m => {
+          return sourceData.filter(d => d.mesFmt === m && d.categoria === catName).reduce((s, d) => s + (isUSD ? getGastoNetoUSD(d) : getGastoNetoARS(d)), 0);
+        });
+        datasets.push({
+          label: catName,
+          data: vals,
+          borderColor: PALETTE[i % PALETTE.length],
+          backgroundColor: 'transparent',
+          tension: 0.35,
+          borderWidth: 2.2,
+          pointRadius: 3,
+          pointHoverRadius: 5.5
+        });
+      });
 
       const ctx = canvas.getContext('2d');
       if (trendChartInstance) trendChartInstance.destroy();
@@ -2178,7 +2327,7 @@
       let totalGastadoCategorias = 0;
 
       filtered.forEach(d => {
-        const p = currFilter === 'usd' ? Math.max(0, Number(d.usdCalculado || 0)) : getGastoNetoARS(d);
+        const p = currFilter === 'usd' ? getGastoNetoUSD(d) : getGastoNetoARS(d);
         if (p !== 0) {
           const c = d.categoria || 'Sin categoría';
           catTotals[c] = (catTotals[c] || 0) + p;
@@ -2270,8 +2419,17 @@
         }
       });
 
-      // Calcular MoM (Mes Pasado vs Mes Actual) para cada categoría del Top 10
-      // Obtener el mes actual seleccionado o el último mes si hay varios
+      // Contar cantidad de transacciones por categoría en el período filtrado
+      const catCounts = {};
+      filtered.forEach(d => {
+        const p = currFilter === 'usd' ? getGastoNetoUSD(d) : getGastoNetoARS(d);
+        if (p !== 0) {
+          const c = d.categoria || 'Sin categoría';
+          catCounts[c] = (catCounts[c] || 0) + 1;
+        }
+      });
+
+      // Calcular MoM (Mes Pasado vs Mes Actual) para todas las categorías
       const allMonthsSorted = [...new Set(DATA.map(d => d.mesFmt).filter(Boolean))].sort((a, b) => {
         const [ma, ya] = a.split('-'), [mb, yb] = b.split('-');
         return (parseInt(ya) - parseInt(yb)) || (MONTHS_ES.indexOf(ma) - MONTHS_ES.indexOf(mb));
@@ -2283,56 +2441,109 @@
       const prevMonthMap = {};
       if (prevMonth) {
         DATA.forEach(d => {
-          if (d.mesFmt === prevMonth) {
-            const isExcluded = (!selectedPersona && (d.personaNombre === 'Anita'));
-            if (!isExcluded) {
-              const p = Math.max(0, Number(d.debitoCalculado || 0));
-              if (p > 0 && d.categoria) {
-                prevMonthMap[d.categoria] = (prevMonthMap[d.categoria] || 0) + p;
-              }
-            }
+          if (d.mesFmt !== prevMonth) return;
+          if (!selectedPersona || selectedPersona === 'nucleo') {
+            if (d.personaNombre === 'Anita' || d.personaNombre === 'Mamá') return;
+          } else if (selectedPersona !== 'total') {
+            if (d.personaNombre !== selectedPersona) return;
+          }
+          if (selectedCard && d.tarjetaClean !== selectedCard) return;
+          const p = currFilter === 'usd' ? getGastoNetoUSD(d) : getGastoNetoARS(d);
+          if (p !== 0 && d.categoria) {
+            prevMonthMap[d.categoria] = (prevMonthMap[d.categoria] || 0) + p;
           }
         });
       }
 
-      const totalsCardsContainer = document.getElementById('categoryTotalsCardsGrid');
-      if (totalsCardsContainer) {
-        totalsCardsContainer.innerHTML = sortedCats.map(([catName, val], idx) => {
-          const pct = totalGastadoCategorias > 0 ? ((val / totalGastadoCategorias) * 100).toFixed(1) : '0';
-          const prevVal = prevMonthMap[catName] || 0; const formatter = currFilter === 'usd' ? fmtUSD : fmtP; const prevFormatter = currFilter === 'usd' ? fmtUSD : fmtP;
-          let diffHtml = '<span class="text-slate-500 text-[10px]">Sin comparativa previa</span>';
-          
-          if (prevMonth && prevVal > 0) {
-            const diff = val - prevVal;
-            const diffPct = ((diff / prevVal) * 100).toFixed(1);
-            const isUp = diff > 0;
-            const colorClass = isUp ? 'text-rose-400' : 'text-emerald-400';
-            const iconClass = isUp ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
-            const diffFormatted = (isUp ? '+ ' : '- ') + formatter(Math.abs(diff));
-            diffHtml = `
-              <span class="${colorClass} text-[10px] font-mono flex items-center gap-1">
-                <i class="fa-solid ${iconClass}"></i> ${diffFormatted} (${isUp ? '+' : ''}${diffPct}%)
-              </span>
+      const subEl = document.getElementById('catTableMoMSub');
+      if (subEl) {
+        subEl.textContent = prevMonth
+          ? `Comparativa de ${currentMonth || 'período actual'} vs. ${prevMonth}`
+          : 'Gasto actual y cantidad de transacciones por categoría';
+      }
+
+      const allSortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      const momTbody = document.getElementById('categoryMoMTableBody');
+      const formatter = currFilter === 'usd' ? fmtUSD : fmtP;
+
+      if (momTbody) {
+        if (allSortedCats.length === 0) {
+          momTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No hay gastos para mostrar en este período.</td></tr>`;
+        } else {
+          let sumActual = 0;
+          let sumCant = 0;
+          let sumPrev = 0;
+
+          const rowsHtml = allSortedCats.map(([catName, val]) => {
+            const count = catCounts[catName] || 0;
+            const share = totalGastadoCategorias > 0 ? ((val / totalGastadoCategorias) * 100).toFixed(1) : '0.0';
+            const prevVal = Math.max(0, prevMonthMap[catName] || 0);
+            sumActual += val;
+            sumCant += count;
+            sumPrev += prevVal;
+
+            let varAmtHtml = '<span class="text-slate-500">—</span>';
+            let varPctHtml = '<span class="text-slate-500">—</span>';
+
+            if (prevMonth) {
+              const diff = val - prevVal;
+              const isUp = diff > 0;
+              const isDown = diff < 0;
+              const colorClass = isUp ? 'text-rose-400' : isDown ? 'text-emerald-400' : 'text-slate-400';
+              const sign = isUp ? '+' : isDown ? '-' : '';
+              varAmtHtml = `<span class="${colorClass} font-mono font-semibold">${sign}${formatter(Math.abs(diff))}</span>`;
+
+              if (prevVal > 0) {
+                const diffPct = ((diff / prevVal) * 100).toFixed(1);
+                const iconClass = isUp ? 'fa-arrow-trend-up' : isDown ? 'fa-arrow-trend-down' : 'fa-minus';
+                varPctHtml = `<span class="${colorClass} font-mono font-bold inline-flex items-center justify-end gap-1"><i class="fa-solid ${iconClass} text-[10px]"></i> ${isUp ? '+' : ''}${diffPct}%</span>`;
+              } else if (val > 0) {
+                varPctHtml = `<span class="text-amber-400 text-[10px] font-mono font-bold">Nuevo</span>`;
+              }
+            }
+
+            return `
+              <tr onclick="setCategoryFilter('${String(catName).replace(/'/g, "\'")}');switchMainTab('detalle')" class="hover:bg-slate-700/40 transition cursor-pointer">
+                <td class="py-2 px-3 font-semibold text-slate-100">${catName}</td>
+                <td class="py-2 px-3 text-right font-mono font-bold text-emerald-400 whitespace-nowrap">${formatter(val)}</td>
+                <td class="py-2 px-3 text-center font-mono text-slate-300">${count}</td>
+                <td class="py-2 px-3 text-right font-mono text-slate-400 hidden sm:table-cell">${share}%</td>
+                <td class="py-2 px-3 text-right font-mono text-slate-300 whitespace-nowrap">${prevVal > 0 ? formatter(prevVal) : '<span class="text-slate-600">—</span>'}</td>
+                <td class="py-2 px-3 text-right whitespace-nowrap">${varAmtHtml}</td>
+                <td class="py-2 px-3 text-right whitespace-nowrap">${varPctHtml}</td>
+              </tr>
             `;
+          }).join('');
+
+          // Fila Total
+          let totalVarAmtHtml = '<span class="text-slate-500">—</span>';
+          let totalVarPctHtml = '<span class="text-slate-500">—</span>';
+          if (prevMonth && sumPrev > 0) {
+            const totDiff = sumActual - sumPrev;
+            const totPct = ((totDiff / sumPrev) * 100).toFixed(1);
+            const isUp = totDiff > 0;
+            const colorClass = isUp ? 'text-rose-400' : 'text-emerald-400';
+            totalVarAmtHtml = `<span class="${colorClass}">${isUp ? '+' : '-'}${formatter(Math.abs(totDiff))}</span>`;
+            totalVarPctHtml = `<span class="${colorClass}">${isUp ? '+' : ''}${totPct}%</span>`;
           }
 
-          return `
-            <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-3 space-y-1.5 shadow-sm">
-              <div class="flex justify-between items-start">
-                <div>
-                  <p class="text-xs font-bold text-slate-100 truncate max-w-[150px]">${catName}</p>
-                  <p class="text-[10px] text-slate-400 font-mono">${pct}% del total</p>
-                </div>
-                <p class="text-sm font-black text-emerald-400 font-mono">${formatter(val)}</p>
-              </div>
-              <div class="pt-1 border-t border-slate-800 flex justify-between items-center text-[10px]">
-                <span class="text-slate-400">Mes Ant: ${prevVal > 0 ? prevFormatter(prevVal) : '—'}</span>
-                ${diffHtml}
-              </div>
-            </div>
+          const totalRow = `
+            <tr class="bg-slate-900/90 font-mono font-bold text-slate-100 border-t-2 border-slate-600">
+              <td class="py-2.5 px-3 font-sans uppercase tracking-wider text-emerald-400">Total (${allSortedCats.length} rubros)</td>
+              <td class="py-2.5 px-3 text-right text-emerald-400 whitespace-nowrap">${formatter(sumActual)}</td>
+              <td class="py-2.5 px-3 text-center text-slate-200">${sumCant}</td>
+              <td class="py-2.5 px-3 text-right text-slate-400 hidden sm:table-cell">100%</td>
+              <td class="py-2.5 px-3 text-right text-slate-300 whitespace-nowrap">${sumPrev > 0 ? formatter(sumPrev) : '—'}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">${totalVarAmtHtml}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">${totalVarPctHtml}</td>
+            </tr>
           `;
-        }).join('');
+          momTbody.innerHTML = rowsHtml + totalRow;
+        }
       }
+
+      // Renderizar Gastos por Día de la Semana y Bloques del Mes
+      renderTimeDistributionCharts(filtered, currFilter);
 
       const memberTotals = { 'Martín': 0, 'Flor': 0, 'Pili': 0, 'Tomy': 0, 'Bauti': 0, 'Anita': 0, 'Mamá': 0 };
 
@@ -2365,6 +2576,107 @@
           }
         }
       });
+    }
+
+    function renderTimeDistributionCharts(filtered, currFilter) {
+      const isUSD = (currFilter === 'usd');
+      const formatter = isUSD ? fmtUSD : fmtP;
+      const dowTag = document.getElementById('chartCurrencyTagDow');
+      if (dowTag) dowTag.textContent = isUSD ? 'USD' : 'ARS';
+
+      // Día de la semana: Lun (0) a Dom (6)
+      const dowLabels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+      const dowTotals = [0, 0, 0, 0, 0, 0, 0];
+      const dowCounts = [0, 0, 0, 0, 0, 0, 0];
+
+      // Bloques del mes: 1-5, 6-10, 11-15, 16-20, 21-25, 26-31
+      const blockLabels = ['1-5', '6-10', '11-15', '16-20', '21-25', '26-31'];
+      const blockTotals = [0, 0, 0, 0, 0, 0];
+      const blockCounts = [0, 0, 0, 0, 0, 0];
+
+      filtered.forEach(d => {
+        const val = isUSD ? getGastoNetoUSD(d) : getGastoNetoARS(d);
+        if (val === 0) return;
+        const dt = parseTxDate(d);
+        if (!dt) return;
+
+        // JS getDay(): 0=Dom, 1=Lun ... 6=Sab -> convertir a 0=Lun ... 6=Dom
+        const dowIdx = (dt.getDay() + 6) % 7;
+        dowTotals[dowIdx] += val;
+        dowCounts[dowIdx] += 1;
+
+        const day = dt.getDate();
+        const blockIdx = day <= 5 ? 0 : day <= 10 ? 1 : day <= 15 ? 2 : day <= 20 ? 3 : day <= 25 ? 4 : 5;
+        blockTotals[blockIdx] += val;
+        blockCounts[blockIdx] += 1;
+      });
+
+      for (let i = 0; i < 7; i++) dowTotals[i] = Math.max(0, dowTotals[i]);
+      for (let i = 0; i < 6; i++) blockTotals[i] = Math.max(0, blockTotals[i]);
+
+      const dowCanvas = document.getElementById('weekdayChart');
+      if (dowCanvas) {
+        if (weekdayChartInstance) weekdayChartInstance.destroy();
+        weekdayChartInstance = new Chart(dowCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: dowLabels,
+            datasets: [{
+              data: dowTotals,
+              backgroundColor: ['#8b5cf6', '#8b5cf6', '#8b5cf6', '#8b5cf6', '#a855f7', '#ec4899', '#ec4899'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => ` ${formatter(ctx.raw)} (${dowCounts[ctx.dataIndex]} mov.)`
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 11, weight: '600' } }, grid: { display: false } },
+              y: { ticks: { color: '#64748b', font: { size: 9 }, callback: v => isUSD ? 'USD ' + v : '$' + (v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : (v / 1000).toFixed(0) + 'k') }, grid: { color: '#1e293b' } }
+            }
+          }
+        });
+      }
+
+      const blockCanvas = document.getElementById('monthBlockChart');
+      if (blockCanvas) {
+        if (monthBlockChartInstance) monthBlockChartInstance.destroy();
+        monthBlockChartInstance = new Chart(blockCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: blockLabels,
+            datasets: [{
+              data: blockTotals,
+              backgroundColor: '#06b6d4',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => ` ${formatter(ctx.raw)} (${blockCounts[ctx.dataIndex]} mov.)`
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 11, weight: '600' } }, grid: { display: false } },
+              y: { ticks: { color: '#64748b', font: { size: 9 }, callback: v => isUSD ? 'USD ' + v : '$' + (v >= 1000000 ? (v / 1000000).toFixed(1) + 'M' : (v / 1000).toFixed(0) + 'k') }, grid: { color: '#1e293b' } }
+            }
+          }
+        });
+      }
     }
 
     function renderTable(filtered) {
@@ -2415,14 +2727,17 @@
               ${d.debitoCalculado > 0 ? fmtP(d.debitoCalculado) : ''}
             </td>
             <td class="py-1.5 px-2 text-[11px] text-right font-semibold whitespace-nowrap hidden lg:table-cell">
-              ${d.creditoCalculado > 0 ? `
+              ${d.creditoCalculado > 0 ? (() => {
+                const neteado = isAutoReintegro(d);
+                return `
                 <div class="inline-flex items-center justify-end gap-1.5">
-                  <span class="${d.esReintegro ? 'text-amber-300' : 'text-cyan-300'}">${d.esReintegro ? '-' : ''}${fmtP(d.creditoCalculado)}</span>
-                  <button onclick="toggleReintegro(event, ${index})" class="px-1.5 py-0.5 rounded text-[9px] font-bold border transition ${d.esReintegro ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30' : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-amber-400 hover:text-amber-300'}" title="${d.esReintegro ? 'Marcado como reintegro (netea de su categoría). Click para quitar.' : 'Marcar como reintegro para netear de su categoría'}">
-                    ${d.esReintegro ? '✓ Reint.' : '↩ Reint.'}
+                  <span class="${neteado ? 'text-amber-300' : 'text-cyan-300'}">${neteado ? '-' : ''}${fmtP(d.creditoCalculado)}</span>
+                  <button onclick="toggleReintegro(event, ${index})" class="px-1.5 py-0.5 rounded text-[9px] font-bold border transition ${neteado ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30' : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-amber-400 hover:text-amber-300'}" title="${neteado ? 'Netea automáticamente del gasto de ' + d.categoria : 'Marcar como reintegro para netear de su categoría'}">
+                    ${neteado ? '✓ Netea' : '↩ Reint.'}
                   </button>
                 </div>
-              ` : ''}
+                `;
+              })() : ''}
             </td>
             <td class="py-1.5 px-2 text-[11px] text-right font-bold whitespace-nowrap text-cyan-400">
               ${d.usdCalculado !== 0 ? fmtUSD(d.usdCalculado) : ''}
@@ -2482,8 +2797,10 @@
       const menu = document.getElementById('catDropdownMenu');
       menu.classList.add('hidden');
 
-      if (editingRowRef && newCat) {
-        const target = editingRowRef;
+      const target = editingRowRef;
+      editingRowRef = null;
+
+      if (target && newCat) {
         target.categoria = newCat;
         updateDashboard();
 
@@ -2496,7 +2813,6 @@
           console.warn("Error al persistir en remoto:", e);
         }
       }
-      editingRowRef = null;
     }
 
     function openPersonMenu(e, filteredIndex) {
@@ -2529,8 +2845,10 @@
       const menu = document.getElementById('personDropdownMenu');
       menu.classList.add('hidden');
 
-      if (editingRowRef && newPerson) {
-        const target = editingRowRef;
+      const target = editingRowRef;
+      editingRowRef = null;
+
+      if (target && newPerson) {
         target.personaNombre = newPerson;
         target.rawPersona = newPerson;
         target.persona = newPerson;
@@ -2545,7 +2863,6 @@
           console.warn("Error al persistir persona en remoto:", e);
         }
       }
-      editingRowRef = null;
     }
 
     async function toggleReintegro(e, filteredIndex) {
